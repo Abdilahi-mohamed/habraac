@@ -19,14 +19,18 @@ Settings exports plain JSON including private writing and the profile picture. S
 
 ## Structure and limits
 
-- frontend/app contains the dashboard, navigation and responsive styles. frontend/components contains form, photo, timer and client data helpers. frontend/public contains original landscape artwork.
-- backend/app/api contains session and data endpoints. config connects to MongoDB. services handles authentication, cookies and HTTP responses. models validates entries. repositories handles database queries. The single-owner app uses entries and sessions collections.
+- `frontend/app` contains the dashboard, navigation and responsive styles. `frontend/components` contains form, photo, timer and client data helpers. `frontend/public` contains original landscape artwork.
+- `backend/app/api` defines the HTTP routes (`route.js`). Each route delegates to `backend/controllers` for request handling and response decisions. `backend/services` handles authentication, cookies and HTTP responses; `backend/models` validates entries; `backend/repositories` performs MongoDB queries; `backend/config` creates the MongoDB connection. The single-owner app uses `entries` and `sessions` collections.
+- Main backend flow: `app/api/data/route.js` → `controllers/data.js` → `repositories/entries.js` → MongoDB. The session endpoint follows the same route → controller pattern and calls the session/auth services.
+- Root `package.json` defines npm workspaces for both apps; `backend/.env.local` holds local configuration and is excluded from Git and Docker build context. `Dockerfile`, root `compose.yaml` and `DEPLOY.md` describe the production container and deployment.
 - Root scripts and npm lockfile manage both workspaces. Run commands from this folder.
 
 ## Windows
+
 Extract all, then double-click Install-Habraac.cmd beside the habraac directory. The installer creates C:\Users\Abdilahi\Desktop\projects\habraac and refuses to replace an existing folder. Node 24 LTS is recommended. For a local database install MongoDB Community or start Docker Desktop and run docker compose -f backend/compose.yaml up -d. For Atlas see DEPLOY.md. Start-Habraac.cmd checks the database before starting the apps.
 
 ## Additional modules
+
 Use Tasks and Projects as boards. Drag entries between columns or open one to change status. Finance tracks USD income, expenses and balance. Health records measurements. Learning records progress by percentage. Notifications lists due and overdue items inside the app. Settings includes manual backups. Browser push, scheduled backups and password recovery by email are not included.
 
 See DEPLOY.md for production and backend/.env.example for environment variables.
