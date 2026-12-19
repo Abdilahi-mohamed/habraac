@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 220" preserveAspectRatio="none">
+<defs><linearGradient id="sky" x2="1" y2=".25"><stop stop-color="#004235"/><stop offset=".56" stop-color="#38ad97"/><stop offset="1" stop-color="#fff3c9"/></linearGradient><linearGradient id="mist"><stop stop-color="#003e35"/><stop offset=".65" stop-color="#00594a" stop-opacity="0"/></linearGradient><path id="fir" d="M0 0L-7 24 -4 22 -13 41 -7 38 -19 61 -10 58 -24 80 -2 74 -2 90 2 90 2 74 24 80 10 58 19 61 7 38 13 41 4 22 7 24Z"/></defs>
+<path fill="url(#sky)" d="M0 0H1000V220H0Z"/><circle cx="752" cy="69" r="46" fill="#ffdfba"/>
+<path fill="#55b29d" d="M0 110L320 26 412 72 470 51 640 117 738 82 784 94 914 33 1000 60V220H0Z"/>
+<path fill="#258d7d" d="M0 20L270 75 412 36 580 106 670 77 814 140 1000 44V220H0Z"/>
+<path fill="#077165" d="M0 0L270 50 454 127 551 91 705 166 846 99 1000 68V220H0Z"/>
+<path fill="#005448" d="M0 45L180 67 280 42 612 171 886 117 1000 71V220H0Z"/>
+<path fill="#003a35" d="M0 109L304 97 663 207 1000 91V220H0Z"/>
+<g fill="#002e29">
+<use href="#fir" transform="translate(630 230.57562905526135) scale(0.117804636809233)"/>
+<use href="#fir" transform="translate(639 229.30166355737217) scale(0.10222920553284782)"/>
+<use href="#fir" transform="translate(648 227.3488475883261) scale(0.09513940514592402)"/>
+<use href="#fir" transform="translate(657 217.31499865304724) scale(0.18906251683690944)"/>
+<use href="#fir" transform="translate(666 213.04801466533385) scale(0.2108998166833266)"/>
+<use href="#fir" transform="translate(675 214.99384076580816) scale(0.15507699042739814)"/>
+<use href="#fir" transform="translate(684 215.40996608072993) scale(0.11837542399087597)"/>
+<use href="#fir" transform="translate(693 203.642690667998) scale(0.23396636665002488)"/>
+<use href="#fir" transform="translate(702 199.53438357380168) scale(0.25382020532747906)"/>
+<use href="#fir" transform="translate(711 193.6071732811455) scale(0.29641033398568123)"/>
+<use href="#fir" transform="translate(720 207.9723869817292) scale(0.08534516272838535)"/>
+<use href="#fir" transform="translate(729 198.34655077027313) scale(0.174168115371586)"/>
+<use href="#fir" transform="translate(738 178.01856514366904) scale(0.3967679357041368)"/>
+<use href="#fir" transform="translate(747 176.5421630843829) scale(0.3837229614452139)"/>
+<use href="#fir" transform="translate(756 191.48274138383997) scale(0.16546573270200027)"/>
+<use href="#fir" transform="translate(765 173.2335107585139) scale(0.36208111551857614)"/>
+<use href="#fir" transform="translate(774 182.7360270922998) scale(0.2117996613462527)"/>
+<use href="#fir" transform="translate(783 174.46181041076173) scale(0.2837273698654785)"/>
+<use href="#fir" transform="translate(792 173.38392088948973) scale(0.26570098888137833)"/>
+<use href="#fir" transform="translate(801 163.5470681107872) scale(0.3571616486151601)"/>
+<use href="#fir" transform="translate(810 171.90598387809817) scale(0.22117520152377293)"/>
+<use href="#fir" transform="translate(819 160.22208279970442) scale(0.33572396500369456)"/>
+<use href="#fir" transform="translate(828 160.59280672636643) scale(0.2995899159204196)"/>
+<use href="#fir" transform="translate(837 148.81330297573257) scale(0.41533371280334275)"/>
+<use href="#fir" transform="translate(846 157.7718396789888) scale(0.2718520040126395)"/>
+<use href="#fir" transform="translate(855 161.8154061706199) scale(0.18980742286725136)"/>
+<use href="#fir" transform="translate(864 120.67925920367314) scale(0.6725092599540856)"/>
+<use href="#fir" transform="translate(873 143.12192562159657) scale(0.3604759297300426)"/>
+<use href="#fir" transform="translate(882 133.28308102284046) scale(0.45196148721449414)"/>
+<use href="#fir" transform="translate(891 112.11366179798316) scale(0.6850792275252104)"/>
+<use href="#fir" transform="translate(900 107.83445291727503) scale(0.707069338534062)"/>
+<use href="#fir" transform="translate(909 113.4863023192693) scale(0.6049212210091338)"/>
+<use href="#fir" transform="translate(918 142.04534796487337) scale(0.21643315043908276)"/>
+<use href="#fir" transform="translate(927 132.7466156062046) scale(0.3011673049224419)"/>
+<use href="#fir" transform="translate(936 87.81054527134248) scale(0.8313681841082189)"/>
+<use href="#fir" transform="translate(945 98.6971487561407) scale(0.6637856405482413)"/>
+<use href="#fir" transform="translate(954 100.95079660490293) scale(0.604115042438713)"/>
+<use href="#fir" transform="translate(963 89.24166011587008) scale(0.718979248551624)"/>
+<use href="#fir" transform="translate(972 69.23240429251197) scale(0.9375949463436004)"/>
+<use href="#fir" transform="translate(981 62.09277621670236) scale(0.9953402972912202)"/>
+<use href="#fir" transform="translate(990 56.101671121444994) scale(1.0387291109819374)"/>
+<use href="#fir" transform="translate(999 59.914749834363874) scale(0.9595656270704517)"/>
+<use href="#fir" transform="translate(1008 72.00006774043958) scale(0.7769991532445053)"/>
+<use href="#fir" transform="translate(1017 44.74116074549488) scale(1.0862354906813139)"/>
+</g><path fill="url(#mist)" d="M0 0H1000V220H0Z"/></svg>

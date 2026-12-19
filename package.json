@@ -1,0 +1,25 @@
+{
+  "name": "habraac",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspaces",
+    "start": "concurrently -k \"npm start -w backend\" \"npm start -w frontend\"",
+    "setup": "node backend/setup.mjs",
+    "check": "node backend/check.mjs",
+    "serve": "node backend/check.mjs --production && concurrently -k \"npm start -w backend\" \"npm run public -w frontend\""
+  },
+  "dependencies": {
+    "concurrently": "^9",
+    "next": "16",
+    "react": "19",
+    "react-dom": "19"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
