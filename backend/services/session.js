@@ -16,7 +16,7 @@ export async function login({ username, password }) {
   const key = await promisify(scrypt)(password, salt, 64);
   if (
     !timingSafeEqual(key, Buffer.from(digest, "hex")) ||
-    username.trim() !== expected
+    username.trim().toLowerCase() !== expected.trim().toLowerCase()
   )
     return false;
   const token = randomBytes(32).toString("hex");
@@ -31,7 +31,9 @@ export async function login({ username, password }) {
     sameSite: "strict",
     path: "/",
     expires,
-    secure: process.env.HTTPS_ONLY === "true",
+    secure:
+      process.env.NODE_ENV !== "development" &&
+      process.env.HTTPS_ONLY === "true",
   });
   return true;
 }

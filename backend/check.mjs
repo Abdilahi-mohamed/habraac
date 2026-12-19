@@ -14,10 +14,14 @@ if (
 if (process.argv.includes("--production") && HTTPS_ONLY !== "true")
   throw Error("Use HTTPS_ONLY=true behind TLS");
 try {
-  const db = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+  const db = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 20000 });
   try {
     await db.db().command({ ping: 1 });
     await db.db().collection("entries").createIndex({ date: -1 });
+    await db
+      .db()
+      .collection("sessions")
+      .createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     console.log("Database and environment ready");
   } finally {
     await db.close();
