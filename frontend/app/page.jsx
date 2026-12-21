@@ -31,11 +31,13 @@ import {
 import Editor, { Avatar } from "../components/Editor";
 import { Password, Overview, meta, options } from "../components/Extras";
 import Trading from "../components/Trading";
+import Projects from "../components/Projects";
 import Focus from "../components/Focus";
 import { day, fresh, api, download } from "../components/data";
 
 const nav = {
   Dashboard: House,
+  Projects: Folder,
   Tasks: SquareCheck,
   Habits: Layers,
   "Trading Journal": ChartColumn,
@@ -46,7 +48,6 @@ const nav = {
   Focus: Timer,
   Reviews: ClipboardList,
   Analytics: ChartColumn,
-  Projects: Folder,
   Finance: Wallet,
   Learning: BookOpen,
   Health: HeartPulse,
@@ -71,8 +72,16 @@ const brand = (
     Habraac
   </strong>
 );
+const normalizeRows = (data) =>
+  data.map((r) =>
+    r.kind === "Tasks" && !r.category
+      ? { ...r, category: r.days.includes(r.date) ? "Completed" : "To do" }
+      : r,
+  );
 export default function Home() {
   const [rows, set] = useState(null),
+    [registering, register] = useState(false),
+    [loading, setLoading] = useState(true),
     [page, go] = useState("Dashboard"),
     [draft, edit] = useState(null),
     [dark, theme] = useState(true),
@@ -98,30 +107,29 @@ export default function Home() {
     };
   }
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("view") === "trading-journal")
-      go("Trading Journal");
+    const params = new URLSearchParams(location.search);
+    if (params.get("view") === "trading-journal") go("Trading Journal");
+    if (params.get("view") === "projects") go("Projects");
     theme(localStorage.theme !== "light");
     tick(Date.now());
     const t = setInterval(() => tick(Date.now()), 1000);
     api("data")
-      .then((data) =>
-        set(
-          data.map((r) =>
-            r.kind === "Tasks" && !r.category
-              ? {
-                  ...r,
-                  category: r.days.includes(r.date) ? "Completed" : "To do",
-                }
-              : r,
-          ),
-        ),
-      )
+      .then((data) => {
+        set(normalizeRows(data));
+      })
       .catch((e) => {
         if (e.message !== "Please sign in") warn(e.message);
-      });
+      })
+      .finally(() => setLoading(false));
     return () => clearInterval(t);
   }, []);
   const errorBox = error && <p role="alert">{error}</p>;
+  if (loading)
+    return (
+      <main className="login" aria-busy="true">
+        {brand}
+      </main>
+    );
   if (!rows)
     return (
       <main className={dark ? "login" : "light login"}>
@@ -132,13 +140,16 @@ export default function Home() {
               new FormData(e.currentTarget),
             );
             action(async () => {
-              await api("session", "POST", { username, password });
-              set(await api("data"));
+              await api("session", registering ? "PUT" : "POST", {
+                username,
+                password,
+              });
+              set(normalizeRows(await api("data")));
             })();
           }}
         >
           {brand}
-          <h2>Welcome back</h2>
+          <h2>{registering ? "Create your workspace" : "Welcome back"}</h2>
           <label>
             Username
             <input
@@ -148,10 +159,21 @@ export default function Home() {
               required
             />
           </label>
-          <Password />
+          <Password key={registering} registering={registering} />
           {errorBox}
           <button className="primary" disabled={busy}>
-            Sign in
+            {registering ? "Create account" : "Sign in"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="link"
+            onClick={() => {
+              register(!registering);
+              warn("");
+            }}
+          >
+            {registering ? "Back to sign in" : "Create an account"}
           </button>
         </form>
       </main>
@@ -322,6 +344,7 @@ export default function Home() {
     </div>
   );
   const trading = page === "Trading Journal";
+  const projectsPage = page === "Projects";
   const kind = home || page === "Calendar" ? "Tasks" : page;
   const settings = () =>
     edit(
@@ -345,15 +368,19 @@ export default function Home() {
           {Object.entries(nav)
             .filter(([name]) => name !== "Settings")
             .map(([name, Icon]) => (
-              <button
-                key={name}
-                className={page === name ? "active" : ""}
-                aria-current={page === name ? "page" : undefined}
-                onClick={() => navigate(name)}
-              >
-                <Icon />
-                {name}
-              </button>
+              <div key={name} className="sidebar-item">
+                <button
+                  className={page === name ? "active" : ""}
+                  aria-current={page === name ? "page" : undefined}
+                  onClick={() => navigate(name)}
+                >
+                  <Icon />
+                  {name}
+                </button>
+                {name === "Projects" && projectsPage && (
+                  <div id="habraac-project-nav" />
+                )}
+              </div>
             ))}
         </nav>
         <button
@@ -365,7 +392,9 @@ export default function Home() {
         </button>
       </aside>
       <article>
-        <header className={trading ? "trade-shell-header" : undefined}>
+        <header
+          className={trading || projectsPage ? "trade-shell-header" : undefined}
+        >
           <button
             className="mobile"
             aria-label="Menu"
@@ -373,7 +402,7 @@ export default function Home() {
           >
             <Menu />
           </button>
-          <b>{home ? "Today" : trading ? "" : page}</b>
+          <b>{home ? "Today" : trading || projectsPage ? "" : page}</b>
           <button aria-label="Search" onClick={() => navigate("Search")}>
             <Search />
           </button>
@@ -392,8 +421,16 @@ export default function Home() {
             <Avatar profile={profile} />
           </button>
         </header>
-        <div className={trading ? "wrap trading-wrap" : "wrap"}>
-          {!trading && (
+        <div
+          className={
+            trading
+              ? "wrap trading-wrap"
+              : projectsPage
+                ? "wrap project-wrap"
+                : "wrap"
+          }
+        >
+          {!trading && !projectsPage && (
             <div className="line">
               <div>
                 <h1>
@@ -438,6 +475,25 @@ export default function Home() {
           {errorBox}
           {trading ? (
             <Trading rows={rows} {...{ today, save, busy, error }} />
+          ) : projectsPage ? (
+            <Projects
+              closeSidebar={() => open(false)}
+              legacy={
+                <>
+                  <button
+                    className="primary"
+                    onClick={() => edit(fresh("Projects", today))}
+                  >
+                    <Plus /> Add existing project entry
+                  </button>
+                  <Overview
+                    page="Projects"
+                    items={all("Projects")}
+                    {...{ edit, save }}
+                  />
+                </>
+              }
+            />
           ) : home ? (
             <>
               {hero}

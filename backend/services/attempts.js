@@ -1,11 +1,11 @@
 import { collection } from "../config/database";
-// One owner account. Limit attempts across instances in a five-minute window.
-export async function allowed() {
+// Limit attempts across instances in a five-minute window.
+export async function allowed(key) {
   const now = new Date();
   const bucket = Math.floor(+now / 300000);
   const attempts = collection("loginAttempts");
   const record = await attempts.findOneAndUpdate(
-    { _id: "owner" },
+    { _id: key },
     [
       {
         $set: {
@@ -13,6 +13,7 @@ export async function allowed() {
             $cond: [{ $eq: ["$window", bucket] }, { $add: ["$count", 1] }, 1],
           },
           window: bucket,
+          expires: new Date((bucket + 1) * 300000),
         },
       },
     ],

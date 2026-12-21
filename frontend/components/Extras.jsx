@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-export function Password() {
+export function Password({ registering }) {
   const [visible, show] = useState(false);
   const Icon = visible ? EyeOff : Eye;
   return (
@@ -12,7 +12,9 @@ export function Password() {
           type={visible ? "text" : "password"}
           name="password"
           required
-          autoComplete="current-password"
+          minLength={registering ? 12 : undefined}
+          maxLength={512}
+          autoComplete={registering ? "new-password" : "current-password"}
         />
         <button
           type="button"
