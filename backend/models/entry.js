@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { trading } from "./trading";
 export const key = z.uuid();
 export const entry = z
   .object({
@@ -16,7 +17,9 @@ export const entry = z
       "Learning",
       "Health",
       "Profile",
+      "Trading",
     ]),
+    trading: trading.optional(),
     category: z.string().max(40).optional(),
     value: z.number().min(0).max(999999999).optional(),
     title: z.string().trim().min(1).max(150),
@@ -31,6 +34,7 @@ export const entry = z
       .optional(),
   })
   .refine((r) => {
+    if ((r.kind === "Trading") !== Boolean(r.trading)) return false;
     if (r.kind === "Finance")
       return ["Income", "Expense"].includes(r.category) && r.value > 0;
     if (r.kind === "Learning") return r.value <= 100;

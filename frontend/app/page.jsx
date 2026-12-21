@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import Editor, { Avatar } from "../components/Editor";
 import { Password, Overview, meta, options } from "../components/Extras";
+import Trading from "../components/Trading";
 import Focus from "../components/Focus";
 import { day, fresh, api, download } from "../components/data";
 
@@ -37,6 +38,7 @@ const nav = {
   Dashboard: House,
   Tasks: SquareCheck,
   Habits: Layers,
+  "Trading Journal": ChartColumn,
   Journal: Notebook,
   Goals: Target,
   Calendar: CalendarDays,
@@ -53,7 +55,19 @@ const nav = {
 };
 const brand = (
   <strong>
-    <i />
+    <svg
+      className="brand-icon"
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M4 8 12 3v11m8-2V8l8-5v21l-8 5V18l-8 4v2l-8 5V8Z"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+    </svg>
     Habraac
   </strong>
 );
@@ -61,7 +75,7 @@ export default function Home() {
   const [rows, set] = useState(null),
     [page, go] = useState("Dashboard"),
     [draft, edit] = useState(null),
-    [dark, theme] = useState(false),
+    [dark, theme] = useState(true),
     [menu, open] = useState(false),
     [query, search] = useState(""),
     [now, tick] = useState(0),
@@ -84,7 +98,9 @@ export default function Home() {
     };
   }
   useEffect(() => {
-    theme(localStorage.theme === "dark");
+    if (new URLSearchParams(location.search).get("view") === "trading-journal")
+      go("Trading Journal");
+    theme(localStorage.theme !== "light");
     tick(Date.now());
     const t = setInterval(() => tick(Date.now()), 1000);
     api("data")
@@ -108,7 +124,7 @@ export default function Home() {
   const errorBox = error && <p role="alert">{error}</p>;
   if (!rows)
     return (
-      <main className={dark ? "dark login" : "login"}>
+      <main className={dark ? "login" : "light login"}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -151,7 +167,7 @@ export default function Home() {
     warn("");
     window.scrollTo(0, 0);
   }
-  function save(row, del = false) {
+  function save(row, del = false, afterSave) {
     if (options[row.kind])
       row = { ...row, category: row.category || options[row.kind][0] };
     if (row.kind === "Tasks")
@@ -164,6 +180,7 @@ export default function Home() {
         ...old.filter((r) => r.id !== row.id),
       ]);
       edit(null);
+      afterSave?.();
       if (row.kind === "Focus") setEnd(0);
     })();
   }
@@ -304,6 +321,7 @@ export default function Home() {
       </div>
     </div>
   );
+  const trading = page === "Trading Journal";
   const kind = home || page === "Calendar" ? "Tasks" : page;
   const settings = () =>
     edit(
@@ -313,7 +331,7 @@ export default function Home() {
       },
     );
   return (
-    <main className={dark ? "dark" : ""}>
+    <main className={dark ? "" : "light"}>
       {menu && (
         <button
           className="veil"
@@ -323,19 +341,31 @@ export default function Home() {
       )}
       <aside className={menu ? "open" : ""}>
         {brand}
-        {Object.entries(nav).map(([name, Icon]) => (
-          <button
-            key={name}
-            className={page === name ? "active" : ""}
-            onClick={() => navigate(name)}
-          >
-            <Icon />
-            {name}
-          </button>
-        ))}
+        <nav className="sidebar-nav" aria-label="Habraac">
+          {Object.entries(nav)
+            .filter(([name]) => name !== "Settings")
+            .map(([name, Icon]) => (
+              <button
+                key={name}
+                className={page === name ? "active" : ""}
+                aria-current={page === name ? "page" : undefined}
+                onClick={() => navigate(name)}
+              >
+                <Icon />
+                {name}
+              </button>
+            ))}
+        </nav>
+        <button
+          className={page === "Settings" ? "active" : ""}
+          aria-current={page === "Settings" ? "page" : undefined}
+          onClick={() => navigate("Settings")}
+        >
+          <Settings /> Dejinta
+        </button>
       </aside>
       <article>
-        <header>
+        <header className={trading ? "trade-shell-header" : undefined}>
           <button
             className="mobile"
             aria-label="Menu"
@@ -343,7 +373,7 @@ export default function Home() {
           >
             <Menu />
           </button>
-          <b>{home ? "Today" : page}</b>
+          <b>{home ? "Today" : trading ? "" : page}</b>
           <button aria-label="Search" onClick={() => navigate("Search")}>
             <Search />
           </button>
@@ -362,49 +392,53 @@ export default function Home() {
             <Avatar profile={profile} />
           </button>
         </header>
-        <div className="wrap">
-          <div className="line">
-            <div>
-              <h1>
-                {home
-                  ? "Good " +
-                    (new Date(now).getHours() < 12
-                      ? "morning"
-                      : new Date(now).getHours() < 18
-                        ? "afternoon"
-                        : "evening") +
-                    (profile ? ", " + profile.title : "") +
-                    "!"
-                  : page}
-              </h1>
-              <small>
-                {new Date(now).toLocaleDateString("en-US", {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </small>
+        <div className={trading ? "wrap trading-wrap" : "wrap"}>
+          {!trading && (
+            <div className="line">
+              <div>
+                <h1>
+                  {home
+                    ? "Good " +
+                      (new Date(now).getHours() < 12
+                        ? "morning"
+                        : new Date(now).getHours() < 18
+                          ? "afternoon"
+                          : "evening") +
+                      (profile ? ", " + profile.title : "") +
+                      "!"
+                    : page}
+                </h1>
+                <small>
+                  {new Date(now).toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </small>
+              </div>
+              {![
+                "Notifications",
+                "Settings",
+                "Search",
+                "Analytics",
+                "Focus",
+              ].includes(page) && (
+                <button
+                  className="primary"
+                  onClick={() =>
+                    edit(fresh(kind, page === "Calendar" ? selected : today))
+                  }
+                >
+                  <Plus />
+                  {kind === "Tasks" ? "New task" : "Add entry"}
+                </button>
+              )}
             </div>
-            {![
-              "Notifications",
-              "Settings",
-              "Search",
-              "Analytics",
-              "Focus",
-            ].includes(page) && (
-              <button
-                className="primary"
-                onClick={() =>
-                  edit(fresh(kind, page === "Calendar" ? selected : today))
-                }
-              >
-                <Plus />
-                {kind === "Tasks" ? "New task" : "Add entry"}
-              </button>
-            )}
-          </div>
+          )}
           {errorBox}
-          {home ? (
+          {trading ? (
+            <Trading rows={rows} {...{ today, save, busy, error }} />
+          ) : home ? (
             <>
               {hero}
               <div className="grid">
@@ -544,7 +578,7 @@ export default function Home() {
                       : all(page)
                   ).filter(
                     (r) =>
-                      r.kind !== "Profile" &&
+                      !["Profile", "Trading"].includes(r.kind) &&
                       (r.title + " " + r.body)
                         .toLowerCase()
                         .includes(query.toLowerCase()),
