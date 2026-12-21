@@ -13,26 +13,7 @@ body {
     sans-serif;
 }
 main {
-  --bg: #f7faf9;
-  --panel: white;
-  --ink: #14221f;
-  --sub: #64756e;
-  --edge: #dde6e2;
-  --green: #006351;
-  --mint: #d6f9e6;
-  color: var(--ink);
-  background: var(--bg);
   min-height: 100dvh;
-}
-.dark {
-  --bg: #111817;
-  --panel: #1c2525;
-  --ink: #f4fcfa;
-  --sub: #afbfbb;
-  --edge: #33423e;
-  --mint: #22493c;
-  --green: #87f2bf;
-  color-scheme: dark;
 }
 button,
 input,
@@ -97,17 +78,6 @@ strong {
   letter-spacing: -1px;
   margin: 0 10px 28px;
 }
-i {
-  display: block;
-  width: 24px;
-  height: 7px;
-  background: #38cf92;
-  transform: skew(-35deg);
-  box-shadow:
-    0 -9px #87efbb,
-    0 9px #009a72;
-  border-radius: 2px;
-}
 article {
   margin-left: 230px;
 }
@@ -132,11 +102,6 @@ header b {
   width: 39px;
   height: 32px;
   border-radius: 22px;
-}
-main:not(.dark) .switch svg:first-child,
-.dark .switch svg:last-child {
-  background: #99f4c8;
-  color: #123;
 }
 .avatar {
   display: grid;
